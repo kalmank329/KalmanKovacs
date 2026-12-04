@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Branch & Bound | Integer Programming Lab</title>
+<style>
+:root{--bg:#f4f7f6;--surface:#fff;--ink:#18302b;--muted:#586d66;--line:#dce6e1;--green:#14634e;--green2:#0b4939;--soft:#e9f4ee;--amber:#8a570b;--amber-bg:#fff5dc;--red:#a23e3e;--red-bg:#fceeee;--blue:#365e9f;--blue-bg:#edf3ff;--shadow:0 3px 16px #173a2d09}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button{font:inherit}button:focus-visible,summary:focus-visible,.tree-node:focus-visible{outline:3px solid #448bd4;outline-offset:3px}header{background:var(--green2);color:white;padding:31px 24px 35px}.wrap{max-width:1320px;margin:auto}.eyebrow{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;font-weight:750;color:#a9d8c4}h1{font-size:clamp(27px,4vw,43px);letter-spacing:-1.6px;line-height:1.13;margin:9px 0 7px}header p{margin:0;color:#d4e7df;max-width:740px}main{padding:24px 24px 44px}.intro{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);min-width:0}h2{font-size:19px;line-height:1.25;margin:0 0 6px;letter-spacing:-.3px}h3{font-size:15px;margin:0 0 8px}.sub{color:var(--muted);font-size:13px;margin:0 0 14px}.formula{font-size:21px;font-weight:700;margin:12px 0;color:var(--green2);font-variant-numeric:lining-nums}.constraints{display:grid;gap:3px;font-size:16px}.math{font-variant-numeric:tabular-nums}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{padding:12px;background:#f4f7f6;border-radius:9px;min-width:0}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:clamp(19px,3vw,27px);font-variant-numeric:tabular-nums;line-height:1.3;margin-top:3px;overflow-wrap:anywhere}.metric.good{background:var(--soft)}.metric.good strong{color:var(--green)}.note{font-size:13px;color:var(--muted);margin:11px 0 0}.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:20px 0 15px}.btn{border:1px solid #b8c9c1;background:white;border-radius:8px;padding:9px 15px;font-weight:700;color:var(--ink);cursor:pointer}.btn.primary{background:var(--green);border-color:var(--green);color:white}.btn:hover:not(:disabled){filter:brightness(.94)}.btn:disabled{opacity:.45;cursor:not-allowed}.run-state{margin-left:auto;color:var(--muted);font-size:13px;font-weight:650}.results{margin-bottom:16px}.results .metrics{grid-template-columns:repeat(5,minmax(0,1fr))}.results-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:12px}.pill{font-size:11px;font-weight:750;background:#edf2ef;color:#52635c;border-radius:999px;padding:5px 10px;white-space:nowrap}.pill.done{background:var(--soft);color:var(--green)}.workspace{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);gap:16px;align-items:start}.legend{display:flex;gap:10px 15px;flex-wrap:wrap;margin:10px 0;color:var(--muted);font-size:12px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;border:1px solid currentColor}.legend .pending{color:#77847e;background:#f1f4f2}.legend .branched{color:var(--amber);background:var(--amber-bg)}.legend .integer{color:var(--green);background:var(--soft)}.legend .pruned{color:var(--red);background:var(--red-bg)}.tree-scroll{overflow:auto;min-height:240px;max-height:650px;background:#f9fbfa;border:1px solid var(--line);border-radius:10px;padding:8px}.tree-scroll svg{display:block}.tree-scroll.fit svg{width:100%;height:auto}.tree-tools{display:flex;gap:7px;align-items:center;margin:8px 0}.tree-tools .btn{padding:4px 9px;font-size:12px}.tree-tools .btn[aria-pressed="true"]{background:var(--soft);border-color:var(--green);color:var(--green)}.tree-node{cursor:pointer}.tree-node rect{stroke-width:1.4}.tree-node:hover rect,.tree-node.selected rect{stroke-width:3}.tree-node.selected rect{stroke:#276dc0}.tree-node text{pointer-events:none}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.detail-grid div{background:#f4f7f6;padding:9px;border-radius:7px;min-width:0}.detail-grid span{display:block;color:var(--muted);font-size:11px}.detail-grid strong{display:block;font-size:15px;overflow-wrap:anywhere}.decision{border-left:3px solid var(--green);padding:8px 11px;background:#f4f7f6;font-size:13px;border-radius:0 7px 7px 0}.decision p{margin:0}.path{font-size:13px;margin:8px 0;color:var(--muted)}.plot{display:block;width:100%;height:auto;max-height:340px;background:#fcfdfc;border:1px solid var(--line);border-radius:9px;margin-top:12px}.plot-legend{font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;gap:5px 13px;margin-top:7px}.plot-legend b{font-size:14px}.full{margin-top:16px}.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}th{text-align:left;background:#f0f5f2;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;position:sticky;top:0}th,td{padding:9px 11px;border-bottom:1px solid var(--line)}td{font-variant-numeric:tabular-nums}tr.selected{background:#edf3ff}.node-link{border:0;background:transparent;color:var(--blue);font:inherit;font-weight:750;text-decoration:underline;cursor:pointer;padding:0}.status-text{font-weight:700}.status-text.branched{color:var(--amber)}.status-text.integer{color:var(--green)}.status-text.pruned{color:var(--red)}details{font-size:13px}details summary{cursor:pointer;font-weight:700}details p{color:var(--muted);margin:9px 0 0}footer{color:var(--muted);font-size:12px;margin-top:20px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.intro{grid-template-columns:1fr}.results .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:520px){header{padding:24px 15px}main{padding:15px}.panel{padding:14px}.results .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.run-state{margin-left:0;width:100%}.btn{padding:8px 11px}.metric{padding:9px}.metric strong{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="eyebrow">Operations research · Interactive learning tool</div><h1>Branch &amp; Bound Visualizer</h1><p>Explore how continuous relaxations, branching and pruning lead to a proven optimal integer solution.</p></div></header>
+<main class="wrap">
+<section class="intro" aria-label="Problem and LP relaxation">
+<div class="panel"><h2>01 / Problem formulation</h2><p class="sub">Integer linear programming · Maximization</p><div class="formula">Maximize z = 8x₁ + 11x₂</div><div class="constraints math"><div>5x₁ + 7x₂ ≤ 40</div><div>4x₁ + 2x₂ ≤ 24</div><div>x₁, x₂ ≥ 0; x₁, x₂ ∈ ℤ</div></div></div>
+<div class="panel"><h2>02 / Continuous LP relaxation</h2><p class="sub">Remove the integer restriction and evaluate feasible vertices.</p><div class="metrics"><div class="metric"><span>LP x₁</span><strong id="lpX">—</strong></div><div class="metric"><span>LP x₂</span><strong id="lpY">—</strong></div><div class="metric good"><span>Upper bound</span><strong id="lpZ">—</strong></div></div><p class="note" id="lpNote"></p></div>
+</section>
+<div class="controls" aria-label="Algorithm controls"><button id="step" class="btn primary">Next step →</button><button id="run" class="btn">Run all</button><button id="reset" class="btn">Reset</button><span id="runState" class="run-state" role="status" aria-live="polite"></span></div>
+<section class="panel results"><div class="results-head"><h2>03 / Search progress &amp; results</h2><span class="pill" id="finishBadge">Ready</span></div><div class="metrics"><div class="metric"><span id="solutionLabel">Incumbent x₁</span><strong id="bestX">—</strong></div><div class="metric"><span id="solutionLabel2">Incumbent x₂</span><strong id="bestY">—</strong></div><div class="metric good"><span id="valueLabel">Best integer z</span><strong id="bestZ">—</strong></div><div class="metric"><span>Nodes explored</span><strong id="explored">0</strong></div><div class="metric"><span>Open nodes</span><strong id="openCount">1</strong></div></div><p class="note" id="proof" aria-live="polite"></p></section>
+<div class="workspace">
+<section class="panel"><h2>04 / Dynamic search tree</h2><p class="sub">Each step solves one node. Select any node to inspect its relaxation, constraints and decision. Fit the whole tree or switch to full size and scroll for detail.</p><div class="legend"><span><i class="pending"></i>Open</span><span><i class="branched"></i>Branched</span><span><i class="integer"></i>Integer</span><span><i class="pruned"></i>Pruned</span></div><div class="tree-tools" aria-label="Tree zoom"><button id="fitTree" class="btn" aria-pressed="true">Fit tree</button><button id="fullTree" class="btn" aria-pressed="false">Full size</button></div><div class="tree-scroll fit" id="treeScroll"><svg id="tree" role="group" aria-label="Branch-and-bound search tree"></svg></div><p class="note">Strategy: depth-first search, lower branch first; branch on x₁ before x₂ if both are fractional.</p></section>
+<section class="panel" aria-labelledby="nodeTitle"><h2 id="nodeTitle">05 / Node inspector</h2><p class="sub" id="nodeSub"></p><div class="detail-grid"><div><span>LP x₁</span><strong id="nodeX">—</strong></div><div><span>LP x₂</span><strong id="nodeY">—</strong></div><div><span>LP upper bound</span><strong id="nodeZ">—</strong></div><div><span>Incumbent before processing</span><strong id="nodeInc">—</strong></div></div><p class="path" id="nodePath"></p><div class="decision"><h3 id="nodeStatus"></h3><p id="nodeDecision"></p></div><svg id="plot" class="plot" viewBox="0 0 410 300" role="img" aria-label="Selected node feasible region and solutions"></svg><div class="plot-legend"><span><b style="color:#16835c">■</b> Node feasible region</span><span><b style="color:#365e9f">━</b> Original constraint 1</span><span><b style="color:#92579e">━</b> Original constraint 2</span><span><b style="color:#c27916">●</b> Node LP optimum</span><span><b style="color:#14634e">★</b> Current incumbent</span><span><b style="color:#657b72">·</b> Feasible integer points</span></div></section>
+</div>
+<section class="panel full"><h2>06 / Node history</h2><p class="sub">Every generated node is listed with its parent, branch, LP solution, bound and status. Open nodes have not been solved yet.</p><div class="table-scroll"><table><thead><tr><th scope="col">Node</th><th scope="col">Step</th><th scope="col">Parent</th><th scope="col">Branch</th><th scope="col">LP x₁</th><th scope="col">LP x₂</th><th scope="col">Upper bound</th><th scope="col">Status</th></tr></thead><tbody id="history"></tbody></table></div></section>
+<section class="panel full"><details><summary>How the algorithm works</summary><p><strong>LP relaxation:</strong> Intersect every pair of constraint boundaries, keep feasible intersections, and select the point with the largest objective value. The bounded two-variable region ensures this vertex method is sufficient.</p><p><strong>Branching:</strong> If a relaxed variable has a fractional value v, create two children by adding x ≤ floor(v) and x ≥ ceil(v). The branches exclude the fractional value but retain every possible integer value.</p><p><strong>Bounding &amp; pruning:</strong> The relaxed objective is an upper bound on every integer solution in the node. Discard nodes with no feasible solution or with an upper bound no greater than the best integer objective already found. An integer LP optimum also closes the node and updates the incumbent if better.</p><p><strong>Termination:</strong> Once no open nodes remain, every other integer solution has either been explored or ruled out. The best integer solution found is then proven optimal. This implementation uses ordinary LP upper bounds without rounding them down.</p></details></section>
+<footer>Standalone HTML, CSS and JavaScript · No external solver or internet connection required.</footer>
+</main>
+<script>
+'use strict';
+// Model: a*x + b*y <= c. Nonnegativity is added by constraintsFor().
+const MODEL = { objective: [8,11], constraints: [[5,7,40],[4,2,24]] };
+const EPS = 1e-8;
+const ROOT = {loX:0,hiX:Infinity,loY:0,hiY:Infinity};
+const fmt = n => n == null || !Number.isFinite(n) ? '—' : Number(n.toFixed(4)).toString();
+const isInteger = v => Math.abs(v - Math.round(v)) <= EPS;
+const objective = (x,y) => MODEL.objective[0]*x + MODEL.objective[1]*y;
+function constraintsFor(bounds){
+  const rows = [...MODEL.constraints,[-1,0,-bounds.loX],[0,-1,-bounds.loY]];
+  if(Number.isFinite(bounds.hiX)) rows.push([1,0,bounds.hiX]);
+  if(Number.isFinite(bounds.hiY)) rows.push([0,1,bounds.hiY]);
+  return rows;
+}
+function feasible(x,y,rows){return rows.every(([a,b,c])=>a*x+b*y<=c+EPS);}
+// LP solver: enumerate vertices, not integer points. This is exact in principle
+// for this bounded 2-D LP (subject to floating point tolerance).
+function solveLP(bounds){
+  if(bounds.loX>bounds.hiX || bounds.loY>bounds.hiY) return null;
+  const rows=constraintsFor(bounds); let best=null;
+  for(let i=0;i<rows.length;i++){
+    for(let j=i+1;j<rows.length;j++){
+      const [a,b,c]=rows[i], [d,e,f]=rows[j];
+      const det=a*e-b*d;
+      if(Math.abs(det)<=EPS) continue;
+      const x=(c*e-b*f)/det, y=(a*f-c*d)/det;
+      if(!feasible(x,y,rows)) continue;
+      const z=objective(x,y);
+      if(!best || z>best.z+EPS) best={x,y,z};
+    }
+  }
+  return best;
+}
+// Search engine: creates nodes only when branching; no hardcoded solutions/tree.
+class BranchAndBound {
+  constructor(){this.nodes=[];this.stack=[];this.best=null;this.explored=0;this.last=null;const root=this.makeNode(null,'Root',ROOT);this.stack.push(root.id);}
+  makeNode(parent,branch,bounds){const node={id:this.nodes.length+1,parent,branch,bounds:{...bounds},children:[],status:'open',lp:null,step:null,incBefore:null,reason:'Awaiting LP relaxation.'};this.nodes.push(node);return node;}
+  get done(){return this.stack.length===0;}
+  step(){
+    if(this.done) return null;
+    const n=this.nodes[this.stack.pop()-1];this.explored++;n.step=this.explored;this.last=n.id;
+    n.incBefore=this.best?{...this.best}:null;
+    n.lp=solveLP(n.bounds);
+    if(!n.lp){n.status='infeasible';n.reason='No point satisfies all original and branch constraints. This node is pruned.';return n;}
+    const {x,y,z}=n.lp;
+    if(this.best && z<=this.best.z+EPS){n.status='bound';n.reason=`The LP upper bound ${fmt(z)} is no greater than the incumbent ${fmt(this.best.z)}. No better integer solution can exist here.`;return n;}
+    if(isInteger(x)&&isInteger(y)){
+      const ix=Math.round(x),iy=Math.round(y);this.best={x:ix,y:iy,z:objective(ix,iy),node:n.id};
+      n.status='integer';n.reason=`Both variables are integers. Update the incumbent to (${ix}, ${iy}) with z = ${fmt(this.best.z)} and close this node.`;return n;
+    }
+    const onX=!isInteger(x), v=onX?x:y, lo=Math.floor(v), hi=Math.ceil(v), name=onX?'x₁':'x₂';
+    const left={...n.bounds},right={...n.bounds};
+    if(onX){left.hiX=Math.min(left.hiX,lo);right.loX=Math.max(right.loX,hi);}else{left.hiY=Math.min(left.hiY,lo);right.loY=Math.max(right.loY,hi);}
+    const a=this.makeNode(n.id,`${name} ≤ ${lo}`,left),b=this.makeNode(n.id,`${name} ≥ ${hi}`,right);
+    n.children=[a.id,b.id];n.status='branched';n.reason=`${name} = ${fmt(v)} is fractional. Create nodes ${a.id} and ${b.id} with ${a.branch} and ${b.branch}.`;
+    this.stack.push(b.id,a.id);return n;
+  }
+  run(){while(!this.done)this.step();return this.best;}
+}
+// Export for independent automated tests when run under Node.js.
+if(typeof module!=='undefined' && module.exports) module.exports={MODEL,ROOT,solveLP,BranchAndBound};
+if(typeof document!=='undefined'){
+const $=id=>document.getElementById(id);
+const svgNS='http://www.w3.org/2000/svg';
+function svg(tag,attrs={},text){const el=document.createElementNS(svgNS,tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));if(text!==undefined)el.textContent=text;return el;}
+function write(id,value){$(id).textContent=value;}
+const labels={open:'Open',branched:'Branched',integer:'Integer solution',infeasible:'Pruned · infeasible',bound:'Pruned · bound'};
+const colors={open:['#f1f4f2','#77847e'],branched:['#fff5dc','#8a570b'],integer:['#e9f4ee','#14634e'],infeasible:['#fceeee','#a23e3e'],bound:['#fceeee','#a23e3e']};
+const statusClass=s=>s==='bound'||s==='infeasible'?'pruned':s;
+let engine,selected;
+const rootLP=solveLP(ROOT);write('lpX',fmt(rootLP.x));write('lpY',fmt(rootLP.y));write('lpZ',fmt(rootLP.z));write('lpNote','The relaxation gives an upper bound on the integer optimum. The fractional solution requires branching.');
+function reset(){engine=new BranchAndBound();selected=1;treeZoom(true);render();}
+function select(id){selected=id;renderTree();renderInspector();renderHistory();}
+function step(){const n=engine.step();if(n)selected=n.id;render();}
+function run(){engine.run();selected=engine.best?engine.best.node:engine.last||1;render();}
+function render(){
+ const b=engine.best,done=engine.done;
+ write('bestX',fmt(b?.x));write('bestY',fmt(b?.y));write('bestZ',fmt(b?.z));write('explored',engine.explored);write('openCount',engine.stack.length);
+ write('solutionLabel',done?'Optimal x₁':'Incumbent x₁');write('solutionLabel2',done?'Optimal x₂':'Incumbent x₂');write('valueLabel',done?'Maximum integer z':'Best integer z');
+ write('finishBadge',done?'Optimality proven':engine.explored?'In progress':'Ready');$('finishBadge').classList.toggle('done',done);
+ write('runState',done?'Search complete':engine.explored?`Step ${engine.explored} · next node ${engine.stack.at(-1)}`:'Ready to explore the root');
+ write('proof',done&&b?`All nodes are closed. Node ${b.node} gives z = ${b.z}; constraint values are ${5*b.x+7*b.y} ≤ 40 and ${4*b.x+2*b.y} ≤ 24. The optimum is proven.`:done?'No feasible integer solution exists.':b?'The incumbent is feasible, but optimality is not yet proven.':'No integer solution has been found yet.');
+ $('step').disabled=done;$('run').disabled=done;renderTree();renderInspector();renderHistory();
+}
+function renderTree(){
+ const t=$('tree');t.replaceChildren();const positions=new Map();let leaf=0,maxDepth=0;const spacing=190,level=126;
+ function layout(id,depth){const n=engine.nodes[id-1];maxDepth=Math.max(maxDepth,depth);let x;if(n.children.length){const a=layout(n.children[0],depth+1),b=layout(n.children[1],depth+1);x=(a+b)/2;}else{x=leaf++*spacing+95;}positions.set(id,{x,y:depth*level+54});return x;}
+ layout(1,0);const width=Math.max(leaf*spacing,320),height=maxDepth*level+108;
+ const shift=(width-leaf*spacing)/2;for(const p of positions.values())p.x+=shift;
+ t.setAttribute('viewBox',`0 0 ${width} ${height}`);t.setAttribute('width',width);t.setAttribute('height',height);
+ for(const n of engine.nodes){if(n.parent===null)continue;const p=positions.get(n.parent),q=positions.get(n.id);const mid=(p.y+40+q.y-40)/2;t.append(svg('path',{d:`M ${p.x} ${p.y+40} V ${mid} H ${q.x} V ${q.y-40}`,fill:'none',stroke:'#9aaca3','stroke-width':1.4}));const text=svg('text',{x:q.x,y:q.y-45,'text-anchor':'middle','font-size':11,fill:'#586d66','paint-order':'stroke',stroke:'#f9fbfa','stroke-width':4},n.branch);t.append(text);}
+ for(const n of engine.nodes){const {x,y}=positions.get(n.id),[fill,stroke]=colors[n.status];const g=svg('g',{class:`tree-node${n.id===selected?' selected':''}`,tabindex:0,role:'button','aria-label':`Node ${n.id}: ${labels[n.status]}, ${n.branch}`,'aria-pressed':n.id===selected});g.append(svg('rect',{x:x-80,y:y-40,width:160,height:80,rx:8,fill,stroke}));g.append(svg('text',{x,y:y-19,'text-anchor':'middle','font-size':13,'font-weight':750,fill:'#18302b'},`Node ${n.id}${n.parent===null?' · Root':''}`));g.append(svg('text',{x,y:y-2,'text-anchor':'middle','font-size':11,fill:'#18302b'},n.lp?`(${fmt(n.lp.x)}, ${fmt(n.lp.y)})`:'LP: —'));g.append(svg('text',{x,y:y+13,'text-anchor':'middle','font-size':11,fill:'#18302b'},n.lp?`UB = ${fmt(n.lp.z)}`:'UB: —'));g.append(svg('text',{x,y:y+29,'text-anchor':'middle','font-size':10.5,'font-weight':700,fill:stroke},labels[n.status]));g.addEventListener('click',()=>select(n.id));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(n.id);t.querySelector('[aria-pressed="true"]')?.focus();}});t.append(g);}
+}
+function renderInspector(){const n=engine.nodes[selected-1];write('nodeSub',`Node ${n.id} · ${n.parent===null?'Root relaxation':`Child of node ${n.parent}`}${n.step===null?' · Awaiting processing':` · Step ${n.step}`}`);write('nodeX',fmt(n.lp?.x));write('nodeY',fmt(n.lp?.y));write('nodeZ',fmt(n.lp?.z));write('nodeInc',n.status==='open'?'Not processed':n.incBefore?fmt(n.incBefore.z):'None');const path=[];let current=n;while(current.parent!==null){path.unshift(current.branch);current=engine.nodes[current.parent-1];}write('nodePath','Branch path: '+(path.length?path.join('  →  '):'Original constraints only'));write('nodeStatus',labels[n.status]);write('nodeDecision',n.reason);renderPlot(n);}
+// Polygon clipping: intersect the viewing rectangle with all node half-planes.
+function clip(poly,[a,b,c]){const out=[];for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],fp=a*p[0]+b*p[1]-c,fq=a*q[0]+b*q[1]-c;const pin=fp<=EPS,qin=fq<=EPS;if(pin)out.push(p);if(pin!==qin){const t=fp/(fp-fq);out.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])]);}}return out;}
+function renderPlot(n){
+ const p=$('plot');p.replaceChildren();const left=36,top=15,w=350,h=246,xmax=7,ymax=6,X=x=>left+x*w/xmax,Y=y=>top+h-y*h/ymax;
+ for(let x=0;x<=xmax;x++){p.append(svg('line',{x1:X(x),y1:top,x2:X(x),y2:Y(0),stroke:'#e1e9e5'}));p.append(svg('text',{x:X(x),y:Y(0)+15,'text-anchor':'middle','font-size':10,fill:'#586d66'},x));}
+ for(let y=0;y<=ymax;y++){p.append(svg('line',{x1:left,y1:Y(y),x2:X(xmax),y2:Y(y),stroke:'#e1e9e5'}));p.append(svg('text',{x:left-9,y:Y(y)+3,'text-anchor':'end','font-size':10,fill:'#586d66'},y));}
+ const rows=constraintsFor(n.bounds);let poly=[[0,0],[xmax,0],[xmax,ymax],[0,ymax]];for(const row of rows)poly=clip(poly,row);
+ if(poly.length)p.append(svg('polygon',{points:poly.map(([x,y])=>`${X(x)},${Y(y)}`).join(' '),fill:'#bce2cb','fill-opacity':.82,stroke:'#16835c','stroke-width':1.5}));
+ function boundary([a,b,c],color,dash){let pts=[];if(Math.abs(b)>EPS){for(const x of [0,xmax]){const y=(c-a*x)/b;if(y>=-EPS&&y<=ymax+EPS)pts.push([x,y]);}}if(Math.abs(a)>EPS){for(const y of [0,ymax]){const x=(c-b*y)/a;if(x>=-EPS&&x<=xmax+EPS)pts.push([x,y]);}}if(pts.length>1){const [u,v]=pts;const q=pts.find(t=>Math.hypot(t[0]-u[0],t[1]-u[1])>EPS)||v;p.append(svg('line',{x1:X(u[0]),y1:Y(u[1]),x2:X(q[0]),y2:Y(q[1]),stroke:color,'stroke-width':1.6,...(dash?{'stroke-dasharray':'5 4'}:{})}));}}
+ boundary(MODEL.constraints[0],'#365e9f');boundary(MODEL.constraints[1],'#92579e');for(const row of rows.slice(2)){if(row[2]!==0 || row[0]>0 || row[1]>0)boundary(row,'#16835c',true);}
+ for(let x=0;x<=xmax;x++)for(let y=0;y<=ymax;y++)if(feasible(x,y,rows))p.append(svg('circle',{cx:X(x),cy:Y(y),r:2.6,fill:'#657b72'}));
+ p.append(svg('path',{d:`M ${left} ${top} V ${Y(0)} H ${X(xmax)}`,stroke:'#586d66',fill:'none','stroke-width':1.3}));
+ p.append(svg('text',{x:X(xmax)+8,y:Y(0)+15,'font-size':12,fill:'#18302b'},'x₁'));p.append(svg('text',{x:left-20,y:top-3,'font-size':12,fill:'#18302b'},'x₂'));
+ if(n.lp){p.append(svg('circle',{cx:X(n.lp.x),cy:Y(n.lp.y),r:6,fill:'#c27916',stroke:'white','stroke-width':1.5}));}
+ if(engine.best){const {x,y}=engine.best;p.append(svg('text',{x:X(x),y:Y(y)+5,'text-anchor':'middle','font-size':19,fill:'#14634e',stroke:'white','stroke-width':.8,'paint-order':'stroke'},'★'));}
+ if(!poly.length)p.append(svg('text',{x:205,y:135,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#a23e3e'},'No feasible region'));
+}
+function renderHistory(){const body=$('history');body.replaceChildren();for(const n of engine.nodes){const tr=document.createElement('tr');if(n.id===selected)tr.className='selected';const first=document.createElement('td'),btn=document.createElement('button');btn.className='node-link';btn.textContent=`Node ${n.id}`;btn.addEventListener('click',()=>select(n.id));first.append(btn);tr.append(first);for(const value of [n.step??'—',n.parent??'—',n.branch,fmt(n.lp?.x),fmt(n.lp?.y),fmt(n.lp?.z),labels[n.status]]){const cell=document.createElement('td');cell.textContent=value;if(value===labels[n.status])cell.className=`status-text ${statusClass(n.status)}`;tr.append(cell);}body.append(tr);}}
+function treeZoom(fit){$('treeScroll').classList.toggle('fit',fit);$('fitTree').setAttribute('aria-pressed',fit);$('fullTree').setAttribute('aria-pressed',!fit);if(fit){$('treeScroll').scrollLeft=0;$('treeScroll').scrollTop=0;}}
+$('fitTree').addEventListener('click',()=>treeZoom(true));$('fullTree').addEventListener('click',()=>treeZoom(false));
+$('step').addEventListener('click',step);$('run').addEventListener('click',run);$('reset').addEventListener('click',reset);reset();
+}
+</script>
+</body>
+</html>
